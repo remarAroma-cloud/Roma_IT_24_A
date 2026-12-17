@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Portfolio | Contact</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="contact.css">
+
+    <!-- Leaflet (free map library, no API key needed) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+
+    <!-- NAVIGATION -->
+    <header>
+        <nav class="navbar">
+            <h2 class="logo">MY<span>PORTFOLIO.</span></h2>
+
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="about.html">About</a></li>
+                <li><a href="education.html">Education</a></li>
+                <li><a href="skills.html">Skills</a></li>
+                <li><a href="hobbies.html">Hobbies</a></li>
+                <li><a href="achievements.html">Achievements</a></li>
+                <li><a href="activities.html">Activities</a></li>
+                <li><a href="contact.html" class="active">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+<section id="contact">
+  <span class="section-label">Get in touch</span>
+  <h2 class="section-title">Contact <span>Me</span></h2>
+
+  <div class="contact-wrap">
+    <!-- Form -->
+    <div class="contact-card">
+      <h3>Send a Message</h3>
+      <form id="contact-form">
+        <label for="c-name">Name</label>
+        <input type="text" id="c-name" placeholder="Your Name" required>
+
+        <label for="c-email">Email</label>
+        <input type="email" id="c-email" placeholder="your.email@example.com" required>
+
+        <label for="c-message">Message</label>
+        <textarea id="c-message" placeholder="Your message..." required></textarea>
+
+        <button type="submit" class="send-btn">Send Message</button>
+        <p id="form-status"></p>
+      </form>
+    </div>
+
+    <!-- Map + socials -->
+    <div class="contact-card">
+      <h3>Find Me Here</h3>
+      <p class="weather" id="weather">Loading weather...</p>
+      <div id="map"></div>
+      <ul class="map-legend" id="map-legend"></ul>
+
+      <p class="find-me">You can also find me on:</p>
+      <div class="social-links">
+        <a href="https://www.facebook.com/ur.r0mms" target="_blank" rel="noopener">Facebook</a>
+        <a href="mailto:remarromani@gmail.com">Email</a>
+        <a href="https://github.com/remarAroma-cloud/Roma_IT_24_A.git" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // ---- Map with 10 landmarks around Manolo Fortich ----
+  var places = [
+    { icon: "🚓", name: "Manolo Fortich Police Station", lat: 8.3694819, lng: 124.8680697 },
+    // 52nd Engineer Brigade, Philippine Army (Camp Col. Oscar Natividad).
+    // No verified coordinates found, so the page looks the camp up when it loads (see below).
+    // Once you know the exact spot, replace the nulls with real numbers, e.g. lat: 8.37, lng: 124.86
+    { icon: "🪖", name: "52nd Engineer Brigade, Philippine Army (Camp Col. Oscar Natividad)", lat: null, lng: null, lookup: "Camp Colonel Oscar Natividad, Manolo Fortich, Bukidnon" },
+    { icon: "🚒", name: "Manolo Fortich Fire Station", lat: 8.3693235, lng: 124.8678446 },
+    { icon: "⛪", name: "Our Lady of the Immaculate Conception Church (Catholic)", lat: 8.3683664, lng: 124.8658192 },
+    { icon: "🛒", name: "Prince Hypermart", lat: 8.3672862, lng: 124.8671539 },
+    { icon: "🔧", name: "Mr. DIY (Damilag)", lat: 8.3527315, lng: 124.8128739 },
+    { icon: "📍", name: "Diclum", lat: 8.3634322, lng: 124.8486199 },
+    { icon: "🏫", name: "Manolo Fortich National High School", lat: 8.3680323, lng: 124.8626467 },
+    { icon: "🎓", name: "Northern Bukidnon State College", lat: 8.359999, lng: 124.868103 },
+    { icon: "🏥", name: "Rural Health Center - Manolo Fortich", lat: 8.3724922, lng: 124.8565453 }
+  ];
+
+  var map = L.map('map', { scrollWheelZoom: false }).setView([8.3685, 124.8600], 14);
+
+  // Free OpenStreetMap tiles (no key needed). They are darkened with CSS (see .leaflet-tile-pane in contact.css)
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxZoom: 19
+  }).addTo(map);
+
+  // ---- Live weather for Manolo Fortich (OpenWeatherMap) ----
+  const apiKey = "8ba8d3cf763f1400477ef5b45bfccdd1";
+
+  fetch('https://api.openweathermap.org/data/2.5/weather?lat=8.3685&lon=124.86&units=metric&appid=' + apiKey)
+    .then(function (r) { return r.json(); })
+    .then(function (w) {
+      var el = document.getElementById('weather');
+      if (!w.main) { el.textContent = ''; return; }   // bad key or limit reached: hide quietly
+      var desc = w.weather[0].description;
+      el.textContent = '🌤 Manolo Fortich now: ' + Math.round(w.main.temp) + '°C, ' + desc +
+                       ' · humidity ' + w.main.humidity + '%';
+    })
+    .catch(function () { document.getElementById('weather').textContent = ''; });
+
+  var legend = document.getElementById('map-legend');
+  var markers = [];
+  var bounds = [];
+
+  function addMarker(p, li) {
+    var marker = L.marker([p.lat, p.lng], {
+      icon: L.divIcon({
+        className: '',
+        html: '<div class="pin">' + p.icon + '</div>',
+        iconSize: [34, 34],
+        iconAnchor: [17, 17],
+        popupAnchor: [0, -17]
+      })
+    }).addTo(map).bindPopup('<b>' + p.name + '</b>');
+
+    li.onclick = function () {
+      map.setView([p.lat, p.lng], 16);
+      marker.openPopup();
+    };
+    markers.push(marker);
+    bounds.push([p.lat, p.lng]);
+  }
+
+  places.forEach(function (p) {
+    var li = document.createElement('li');
+    li.textContent = p.icon + ' ' + p.name;
+    legend.appendChild(li);
+
+    if (p.lat !== null && p.lng !== null) {
+      addMarker(p, li);
+    } else if (p.lookup) {
+      // Fallback: click opens a Google Maps search for it...
+      li.onclick = function () {
+        window.open('https://www.google.com/maps/search/' + encodeURIComponent(p.lookup), '_blank');
+      };
+      // ...and we also try to pin it automatically using OpenStreetMap's free search.
+      fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(p.lookup))
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (res && res.length) {
+            p.lat = parseFloat(res[0].lat);
+            p.lng = parseFloat(res[0].lon);
+            addMarker(p, li);
+          }
+        })
+        .catch(function () { /* keep the Google Maps link fallback */ });
+    }
+  });
+
+  if (bounds.length) map.fitBounds(bounds, { padding: [30, 30] });
+</script>
+
+<script>
+  // Opens the visitor's email app with the message pre-filled.
+  // (A static site has no server, so this is the simplest way to make the form work.
+  //  For real in-page sending, swap this for Formspree or EmailJS.)
+  document.getElementById('contact-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = document.getElementById('c-name').value;
+    var email = document.getElementById('c-email').value;
+    var msg = document.getElementById('c-message').value;
+    var body = encodeURIComponent(msg + '\n\nFrom: ' + name + ' (' + email + ')');
+    var subject = encodeURIComponent('Portfolio message from ' + name);
+    window.location.href = 'mailto:remarromani@gmail.com?subject=' + subject + '&body=' + body;
+    document.getElementById('form-status').textContent = 'Opening your email app...';
+  });
+</script>
+
+    <!-- FOOTER -->
+    <footer>
+        <h3>MY PORTFOLIO.</h3>
+        <p>Learning Today. Building Tomorrow.</p>
+        <p class="copyright">
+            © 2026 My Personal Portfolio. All Rights Reserved.
+        </p>
+    </footer>
+
+</body>
+</html>

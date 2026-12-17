@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Portfolio | Activities</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- NAVIGATION -->
+    <header>
+        <nav class="navbar">
+            <h2 class="logo">MY<span>PORTFOLIO.</span></h2>
+
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="about.html">About</a></li>
+                <li><a href="education.html">Education</a></li>
+                <li><a href="skills.html">Skills</a></li>
+                <li><a href="hobbies.html">Hobbies</a></li>
+                <li><a href="achievements.html">Achievements</a></li>
+                <li><a href="activities.html" class="active">Activities</a></li>
+                <li><a href="contact.html">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- ACTIVITIES SECTION -->
+    <!-- The "Open Activity" buttons use ACTIVITY_BASE (set in the script at the bottom of this section).
+         Leave it "" if the activity files are in the same folder as this page. -->
+
+    <section id="activities" class="section">
+        <div class="section-title">
+            <p>WHAT I'VE BUILT</p>
+            <h2>School <span>Activities</span></h2>
+        </div>
+
+        <div class="card-container">
+
+            <div class="info-card">
+                <h3>Weather Forecast Application</h3>
+                <p>Shows the current weather and a 5-day forecast using your GPS location or a city you type in.</p>
+                <a href="Weather-Forecast-Application.html" data-file="Weather-Forecast-Application.html" class="card-link" target="_blank" rel="noopener">Open Activity</a>
+            </div>
+
+            <div class="info-card">
+                <h3>Campus Map</h3>
+                <p>An interactive Northern Bukidnon State College map with satellite view, pins loaded from a JSON file, and a clickable location list.</p>
+                <a href="campus-map.html" data-file="campus-map.html" class="card-link" target="_blank" rel="noopener">Open Activity</a>
+            </div>
+
+            <div class="info-card">
+                <h3>Weather App</h3>
+                <p>A simple app that looks up the current weather for any city using the OpenWeatherMap API.</p>
+                <a href="weather-app.html" data-file="weather-app.html" class="card-link" target="_blank" rel="noopener">Open Activity</a>
+            </div>
+
+            <div class="info-card">
+                <h3>Weather Map Forecast</h3>
+                <p>Weather and a 5-day forecast on an interactive map: click anywhere on the map, use GPS, or search a city.</p>
+                <a href="weather.html" data-file="weather.html" class="card-link" target="_blank" rel="noopener">Open Activity</a>
+            </div>
+
+        </div>
+
+        <script>
+            // ONE place to fix the links. Examples:
+            //   "activities/"                              -> files are in the activities folder next to index.html
+            //   "https://yourname.github.io/your-repo/"    -> files live on another site (keep the trailing /)
+            var ACTIVITY_BASE = "activities/";
+
+            document.querySelectorAll('#activities .card-link').forEach(function (a) {
+                a.href = ACTIVITY_BASE + a.getAttribute('data-file');
+            });
+        </script>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <h3>MY PORTFOLIO.</h3>
+        <p>Learning Today. Building Tomorrow.</p>
+        <p class="copyright">
+            © 2026 My Personal Portfolio. All Rights Reserved.
+        </p>
+    </footer>
+
+</body>
+</html>
